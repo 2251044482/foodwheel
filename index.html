@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>美食选择转盘</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Microsoft YaHei',sans-serif;}
+body{display:flex;justify-content:center;align-items:center;min-height:100vh;background:linear-gradient(135deg,#ff9966,#ff5e62);padding:20px;overflow:hidden;}
+.container{display:flex;flex-direction:column;align-items:center;max-width:800px;width:100%;z-index:10;position:relative;}
+.header{text-align:center;margin-bottom:30px;color:#fff;text-shadow:0 2px 4px rgba(0,0,0,.3);}
+.header h1{font-size:3.2rem;margin-bottom:10px;letter-spacing:2px;}
+.header p{font-size:1.4rem;color:rgba(255,255,255,.9);}
+.wheel-container{position:relative;width:380px;height:380px;margin-bottom:40px;perspective:1000px;}
+#wheel{width:100%;height:100%;border-radius:50%;position:relative;overflow:hidden;box-shadow:0 15px 35px rgba(0,0,0,.3);transition:transform 4s cubic-bezier(.17,.67,.21,.99);transform-style:preserve-3d;background:conic-gradient(
+        #2ecc71   0deg 120deg,   /* 老乡鸡 */
+        #3498db 120deg 240deg,   /* 盒饭   */
+        #e74c3c 240deg 360deg    /* 点菜    */
+);}
+.label{position:absolute;top:50%;left:50%;font-size:2.2rem;font-weight:bold;color:#fff;text-shadow:0 2px 4px rgba(0,0,0,.6);letter-spacing:2px;}
+.label span{transform:translate(-50%,-50%) rotate(var(--r)) translateY(-110px);display:block;}
+/* 标签位置调整 */
+#l1{--r:-60deg;}   /* 老乡鸡 */
+#l2{--r:-180deg;}  /* 盒饭   */
+#l3{--r:-300deg;}  /* 点菜    */
+#pointer{position:absolute;top:-25px;left:50%;transform:translateX(-50%);width:0;height:0;border-left:25px solid transparent;border-right:25px solid transparent;border-top:50px solid #f1c40f;z-index:10;filter:drop-shadow(0 5px 5px rgba(0,0,0,.3));}
+#pointer::before{content:'';position:absolute;top:-45px;left:-15px;width:30px;height:30px;background:#f1c40f;border-radius:50%;z-index:-1;box-shadow:0 0 15px rgba(241,196,15,.8);}
+#spin-btn{padding:20px 80px;font-size:2rem;font-weight:bold;border:none;border-radius:50px;background:linear-gradient(to right,#e67e22,#d35400);color:white;cursor:pointer;transition:all .3s;box-shadow:0 10px 20px rgba(0,0,0,.3);margin-bottom:40px;letter-spacing:2px;text-shadow:0 2px 4px rgba(0,0,0,.3);}
+#spin-btn:hover{transform:translateY(-5px);box-shadow:0 15px 25px rgba(0,0,0,.4);}
+#spin-btn:active{transform:translateY(2px);box-shadow:0 5px 15px rgba(0,0,0,.3);}
+#result{text-align:center;font-size:2.8rem;font-weight:bold;height:100px;color:#f1c40f;text-shadow:0 0 15px rgba(241,196,15,.7);transition:all .5s;padding:15px 40px;border-radius:20px;background:rgba(0,0,0,.3);box-shadow:0 8px 20px rgba(0,0,0,.2);margin-bottom:30px;display:flex;align-items:center;justify-content:center;min-width:400px;}
+.food-icons{display:flex;justify-content:center;gap:40px;margin-top:20px;flex-wrap:wrap;}
+.food-icon{width:100px;height:100px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:1.8rem;font-weight:bold;color:white;box-shadow:0 8px 20px rgba(0,0,0,.3);text-shadow:0 2px 4px rgba(0,0,0,.4);}
+.icon1{background:linear-gradient(135deg,#e74c3c,#c0392b);}
+.icon2{background:linear-gradient(135deg,#3498db,#2980b9);}
+.icon3{background:linear-gradient(135deg,#2ecc71,#27ae60);}
+.pulse{animation:pulse .6s infinite alternate;}
+@keyframes pulse{from{transform:scale(1);}to{transform:scale(1.1);}}
+.confetti{position:absolute;width:15px;height:15px;background:#f1c40f;opacity:.8;animation:fall linear forwards;border-radius:50%;z-index:1;}
+@keyframes fall{to{transform:translateY(100vh) rotate(360deg);opacity:0;}}
+.floating{animation:floating 3s ease-in-out infinite;}
+@keyframes floating{0%{transform:translateY(0);}50%{transform:translateY(-15px);}100%{transform:translateY(0);}}
+@media(max-width:600px){
+    .wheel-container{width:300px;height:300px;}
+    .label{font-size:1.8rem;}
+    .label span{transform:translate(-50%,-50%) rotate(var(--r)) translateY(-85px);}
+    #spin-btn{padding:16px 60px;font-size:1.6rem;}
+    #result{font-size:2rem;min-width:300px;padding:10px 20px;}
+    .food-icons{gap:20px;}
+    .food-icon{width:80px;height:80px;font-size:1.4rem;}
+}
+</style>
+</head>
+<body>
+<div class="container">
+    <div class="header floating">
+        <h1>今天吃什么？</h1>
+        <p>让转盘决定你的美食选择</p>
+    </div>
+
+    <div class="wheel-container">
+        <div id="wheel">
+            <div id="l1" class="label"><span>老乡鸡</span></div>
+            <div id="l2" class="label"><span>盒饭</span></div>
+            <div id="l3" class="label"><span>点菜</span></div>
+        </div>
+        <div id="pointer"></div>
+    </div>
+
+    <button id="spin-btn">开始选择</button>
+
+    <div id="result">点击按钮开始选择</div>
+
+    <div class="food-icons">
+        <div class="food-icon icon1">点菜</div>
+        <div class="food-icon icon2">盒饭</div>
+        <div class="food-icon icon3">老乡鸡</div>
+    </div>
+</div>
+
+<script>
+(() => {
+    const wheel   = document.getElementById('wheel');
+    const spinBtn = document.getElementById('spin-btn');
+    const result  = document.getElementById('result');
+
+    /* 扇形定义（顺时针 0-120-240-360） */
+    const sectors = [
+        { name: '老乡鸡', start: 0,   end: 120 },
+        { name: '盒饭',   start: 120, end: 240 },
+        { name: '点菜',    start: 240, end: 360 }
+    ];
+    let angle      = 0;   // 累计角度
+    let spinningId = null;
+
+    /* 根据角度返回扇形 */
+    const getSector = deg => {
+        const n = ((deg % 360) + 360) % 360;
+        return sectors.find(s => n >= s.start && n < s.end);
+    };
+
+    /* 彩屑 */
+    const confetti = () => {
+        const colors = ['#f1c40f','#e74c3c','#3498db','#2ecc71','#9b59b6'];
+        for (let i = 0; i < 150; i++) {
+            const c = document.createElement('div');
+            c.className = 'confetti';
+            c.style.cssText = `left:${Math.random()*100}vw;top:-20px;background:${
+                colors[Math.floor(Math.random()*colors.length)]
+            };width:${Math.random()*15+10}px;height:${Math.random()*15+10}px;animation-duration:${
+                Math.random()*3+2}s`;
+            document.body.appendChild(c);
+            setTimeout(() => c.remove(), 5000);
+        }
+    };
+
+    /* 开始 / 停止 */
+    spinBtn.addEventListener('click', () => {
+        if (spinningId) {               // 正在转 → 停止
+            clearInterval(spinningId);
+            spinningId = null;
+            spinBtn.disabled = true;
+
+            // 1. 随机选定扇形
+            const target = sectors[Math.floor(Math.random() * sectors.length)];
+            
+            // 2. 计算最终停止位置（确保指针指向该扇形）
+            const extra = 360 * (2 + Math.floor(Math.random() * 2)); // 额外旋转2-3圈
+            // 在扇形内随机一个位置（起点+随机角度）
+            const sectorAngle = target.start + Math.random() * (target.end - target.start);
+            // 计算总旋转角度（当前角度+额外圈数+扇形内位置）
+            const total = angle + extra + sectorAngle;
+
+            wheel.style.transition = 'transform 2s ease-out';
+            wheel.style.transform  = `rotate(${total}deg)`;
+
+            setTimeout(() => {
+                // 旋转结束后计算实际指针位置
+                const finalAngle = total % 360;
+                const actualSector = getSector(finalAngle);
+                
+                result.textContent = `今天吃：${actualSector.name}！`;
+                confetti();
+                spinBtn.textContent = '再来一次';
+                spinBtn.disabled = false;
+                
+                // 更新当前角度
+                angle = total;
+            }, 2000);
+
+        } else {                        // 静止 → 开始
+            result.textContent = '旋转中…';
+            wheel.style.transition = 'none';
+            spinningId = setInterval(() => {
+                angle += 12;
+                wheel.style.transform = `rotate(${angle}deg)`;
+            }, 16);
+            spinBtn.textContent = '停止';
+        }
+    });
+})();
+</script>
+</body>
+</html>
